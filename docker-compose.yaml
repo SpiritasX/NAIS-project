@@ -1,0 +1,22 @@
+services:
+  neo4j:
+    image: neo4j:trixie
+    container_name: neo4j
+    ports:
+      - "7474:7474"   # browser UI
+      - "7687:7687"   # bolt protocol
+    environment:
+      - NEO4J_AUTH=neo4j/password
+    volumes:
+      - neo4j_data:/data
+
+  app:
+    build: ./app
+    container_name: fastapi_app
+    ports:
+      - "8000:8000"
+    depends_on:
+      - neo4j
+
+volumes:
+  neo4j_data:
