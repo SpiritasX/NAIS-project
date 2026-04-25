@@ -1,0 +1,17 @@
+CREATE CONSTRAINT user_id IF NOT EXISTS
+FOR (u:User) REQUIRE u.user_id IS UNIQUE;
+
+CREATE CONSTRAINT plant_id IF NOT EXISTS
+FOR (p:Plant) REQUIRE p.plant_id IS UNIQUE;
+
+CREATE CONSTRAINT cat_id IF NOT EXISTS
+FOR (pc:PlantCategory) REQUIRE pc.cat_id IS UNIQUE;
+
+CREATE CONSTRAINT location_id IF NOT EXISTS
+FOR (l:Location) REQUIRE l.location_id IS UNIQUE;
+
+CREATE CONSTRAINT req_id IF NOT EXISTS
+FOR (r:Request) REQUIRE r.req_id IS UNIQUE;
+
+CREATE CONSTRAINT purchase_id IF NOT EXISTS
+FOR (t:Transaction) REQUIRE t.purchase_id IS UNIQUE;
