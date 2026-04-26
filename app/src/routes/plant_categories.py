@@ -8,7 +8,7 @@ router = APIRouter(prefix="/plantCategories")
 @router.post("/")
 def create_plant_category(cat: PlantCategory):
     _, summary = run_query(
-        "CREATE (:Plant {cat_id: $id, name: $name})",
+        "CREATE (:PlantCategory {cat_id: $id, name: $name})",
         id=cat.id,
         name=cat.name
     )

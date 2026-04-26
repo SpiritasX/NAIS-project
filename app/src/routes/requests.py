@@ -14,12 +14,9 @@ def create_request(req: RequestCreate):
     records, summary = run_query(
         """
             MATCH (u:User {user_id: $user_id})
-            MERGE (r:Request {req_id: $id})
-            ON CREATE SET
-                r.req_timestamp = datetime($timestamp),
-                r.status = 'pending'
+            CREATE (r:Request {req_id: $id, req_timestamp: datetime($timestamp), status: 'pending'})
             MERGE (u)-[:MAKES]->(r)
-            WITH r
+            WITH u, r
             UNWIND $plant_items AS item
             MATCH (p:Plant {plant_id: item.plant_id})
             MERGE (r)-[c:CONTAINS]->(p)
@@ -29,12 +26,29 @@ def create_request(req: RequestCreate):
         user_id=req.user_id,
         id=req.id,
         timestamp=req.timestamp,
-        plant_items=req.plant_items
+        plant_items=[item.dict() for item in req.plant_items]
     )
 
     if not records:
         raise HTTPException(status_code=404, detail="User or plant not found")
+
+    if summary.counters.nodes_created == 0 and summary.counters.relationships_created == 0:
+        raise HTTPException(status_code=400, detail="Nothing created")
     return {"status": "created"}
+
+@router.delete("/{req_id}")
+def delete_request(req_id: int):
+    _, summary = run_query(
+        """
+            MATCH (r:Request {req_id: $id})
+            DETACH DELETE r
+        """,
+        id=req_id
+    )
+
+    if summary.counters.nodes_deleted == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"status": "deleted"}
 
 @router.patch("/{req_id}/status")
 def update_status(req_id: int, status: RequestStatus):
@@ -77,7 +91,7 @@ def counter_offer(counter: RequestCounter):
         req_id=counter.req_id,
         note=counter.req_worker_note,
         timestamp=counter.timestamp,
-        plant_items=counter.plant_items
+        plant_items=[item.dict() for item in counter.plant_items]
     )
 
     if not records:
@@ -94,7 +108,7 @@ def create_transaction(req_id: int, transaction: Transaction):
     records, summary = run_query(
         """
             MATCH (r:Request {req_id: $req_id})
-            MERGE (t:Transaction {purchase_id: $purchase_id})
+            CREATE (t:Transaction {purchase_id: $purchase_id})
             ON CREATE SET t.timestamp = datetime($timestamp)
             MERGE (t)-[:FULFILLS]->(r)
             RETURN r
@@ -111,3 +125,17 @@ def create_transaction(req_id: int, transaction: Transaction):
         return {"status": "created"}
     else:
         return {"status": "already_exists"}
+
+@router.delete("/transaction/{purchase_id}")
+def delete_transaction(purchase_id: int):
+    _, summary = run_query(
+        """
+            MATCH (t:Transaction {purchase_id: $purchase_id})
+            DETACH DELETE t
+        """,
+        purchase_id=purchase_id
+    )
+
+    if summary.counters.nodes_deleted == 0:
+        raise HTTPException(status_code=404, detail="Not found")
+    return {"status": "deleted"}

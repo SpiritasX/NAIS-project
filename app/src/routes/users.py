@@ -26,7 +26,7 @@ def delete_user(user_id: int):
         raise HTTPException(status_code=404, detail="Not found")
     return {"status": "deleted"}
 
-@router.post("/{user_id}/plants/{plant_id}/liked")
+@router.post("/{user_id}/plants/{plant_id}/like")
 def user_liked_plant(user_id: int, plant_id: int, body: TimestampStr):
     records, summary = run_query(
         """
@@ -49,7 +49,7 @@ def user_liked_plant(user_id: int, plant_id: int, body: TimestampStr):
     else:
         return {"status": "already_exists"}
 
-@router.delete("/{user_id}/plants/{plant_id}/unliked")
+@router.delete("/{user_id}/plants/{plant_id}/like")
 def user_unliked_plant(user_id: int, plant_id: int):
     _, summary = run_query(
         """
@@ -64,7 +64,7 @@ def user_unliked_plant(user_id: int, plant_id: int):
         raise HTTPException(status_code=404, detail="Not found")
     return {"status": "deleted"}
 
-@router.post("/{user_id}/plants/{plant_id}/viewed")
+@router.post("/{user_id}/plants/{plant_id}/view")
 def user_viewed_plant(user_id: int, plant_id: int, body: TimestampStr):
     records, summary = run_query(
         """
@@ -89,7 +89,7 @@ def user_viewed_plant(user_id: int, plant_id: int, body: TimestampStr):
         raise HTTPException(status_code=404, detail="User or plant not found")
     return {"status": "updated"}
 
-@router.post("/{user_id}/categories/{cat_id}/liked")
+@router.post("/{user_id}/categories/{cat_id}/like")
 def user_liked_cat(user_id: int, cat_id: int, body: TimestampStr):
     records, summary = run_query(
         """
@@ -111,7 +111,7 @@ def user_liked_cat(user_id: int, cat_id: int, body: TimestampStr):
         raise HTTPException(status_code=400, detail="Nothing created")
     return {"status": "created"}
 
-@router.delete("/{user_id}/categories/{cat_id}/unliked")
+@router.delete("/{user_id}/categories/{cat_id}/like")
 def user_unliked_cat(user_id: int, cat_id: int):
     _, summary = run_query(
         """
@@ -126,13 +126,13 @@ def user_unliked_cat(user_id: int, cat_id: int):
         raise HTTPException(status_code=404, detail="Not found")
     return {"status": "deleted"}
 
-@router.post("/{user_id}/searched")
+@router.post("/{user_id}/search")
 def user_searched(user_id: int, search: SearchQuery):
     records, summary = run_query(
         """
             MATCH (u:User {user_id: $user_id})
             CREATE (u)-[:SEARCHED]->(:Search {
-                query: $query,
+                query: $search_query,
                 min_price: $min_price,
                 max_price: $max_price,
                 category_filter: $cat_id,
@@ -141,7 +141,7 @@ def user_searched(user_id: int, search: SearchQuery):
             RETURN u
         """,
         user_id=user_id,
-        query=search.query,
+        search_query=search.query,
         min_price=search.min_price,
         max_price=search.max_price,
         cat_id=search.cat_id,

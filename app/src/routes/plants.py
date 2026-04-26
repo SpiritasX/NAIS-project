@@ -52,7 +52,7 @@ def plant_belongs_to_category(plant_id: int, cat_id: int):
         return {"status": "already_exists"}
     return {"status": "created"}
 
-@router.delete("/{plant_id}/unbelongsTo/{cat_id}")
+@router.delete("/{plant_id}/belongsTo/{cat_id}")
 def plant_unbelongs_to_category(plant_id: int, cat_id: int):
     _, summary = run_query(
         """
@@ -89,7 +89,7 @@ def plant_available_in_location(plant_id: int, location_id: int):
         return {"status": "already_exists"}
     return {"status": "created"}
 
-@router.delete("/{plant_id}/unavailableIn/{location_id}")
+@router.delete("/{plant_id}/availableIn/{location_id}")
 def plant_unavailable_in_location(plant_id: int, location_id: int):
     _, summary = run_query(
         """
